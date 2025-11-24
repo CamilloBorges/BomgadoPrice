@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BomgadoPrice.Application.Contracts/BomgadoPrice.Application.Contracts.csproj" />
+    <Project Path="src/BomgadoPrice.Application/BomgadoPrice.Application.csproj" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <Project Path="src/BomgadoPrice.DbMigrator/BomgadoPrice.DbMigrator.csproj" />
+    <Project Path="src/BomgadoPrice.Domain.Shared/BomgadoPrice.Domain.Shared.csproj" />
+    <Project Path="src/BomgadoPrice.Domain/BomgadoPrice.Domain.csproj" />
+    <Project Path="src/BomgadoPrice.EntityFrameworkCore/BomgadoPrice.EntityFrameworkCore.csproj" />
+    <Project Path="src/BomgadoPrice.HttpApi.Client/BomgadoPrice.HttpApi.Client.csproj" />
+    
+    
+    <Project Path="src/BomgadoPrice.HttpApi/BomgadoPrice.HttpApi.csproj" />
+    
+    
+    <Project Path="src/BomgadoPrice.Web/BomgadoPrice.Web.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/BomgadoPrice.Application.Tests/BomgadoPrice.Application.Tests.csproj" />
+    <Project Path="test/BomgadoPrice.Domain.Tests/BomgadoPrice.Domain.Tests.csproj" />
+    <Project Path="test/BomgadoPrice.EntityFrameworkCore.Tests/BomgadoPrice.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/BomgadoPrice.HttpApi.Client.ConsoleTestApp/BomgadoPrice.HttpApi.Client.ConsoleTestApp.csproj" />
+    
+    <Project Path="test/BomgadoPrice.TestBase/BomgadoPrice.TestBase.csproj" />
+    <Project Path="test/BomgadoPrice.Web.Tests/BomgadoPrice.Web.Tests.csproj" />
+  </Folder>
+</Solution>
