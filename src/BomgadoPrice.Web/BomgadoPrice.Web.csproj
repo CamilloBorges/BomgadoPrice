@@ -42,7 +42,7 @@
     <PackageReference Include="Quartz.Serialization.Json" Version="3.15.1" />
     <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
     <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
-    <PackageReference Include="SilkierQuartz" Version="5.0.356" />
+    <PackageReference Include="SilkierQuartz" Version="9.0.396" />
     <PackageReference Include="SilkierQuartz.Plugins.RecentHistory" Version="9.0.396" />
     <PackageReference Include="Volo.Abp.BackgroundJobs.Quartz" Version="10.0.0" />
     <PackageReference Include="Volo.Abp.BackgroundWorkers.Quartz" Version="10.0.0" />
@@ -54,6 +54,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\BomgadoPrice.Scraper.ImigrantesBebidas.Application\BomgadoPrice.Scraper.ImigrantesBebidas.Application.csproj" />
     <ProjectReference Include="..\BomgadoPrice.Application\BomgadoPrice.Application.csproj" />
     <ProjectReference Include="..\BomgadoPrice.HttpApi\BomgadoPrice.HttpApi.csproj" />
     <ProjectReference Include="..\BomgadoPrice.EntityFrameworkCore\BomgadoPrice.EntityFrameworkCore.csproj" />

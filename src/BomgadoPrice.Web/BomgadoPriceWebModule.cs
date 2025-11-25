@@ -1,6 +1,7 @@
 using BomgadoPrice.EntityFrameworkCore;
 using BomgadoPrice.Localization;
 using BomgadoPrice.MultiTenancy;
+using BomgadoPrice.Scraper.ImigrantesBebidas.Application;
 using BomgadoPrice.Web.Extensions;
 using BomgadoPrice.Web.Menus;
 using Microsoft.AspNetCore.Builder;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
+using Quartz.Spi;
 using System;
 using System.IO;
 using Volo.Abp;
@@ -46,6 +48,7 @@ using Volo.Abp.UI;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
+using Microsoft.Extensions.Logging;
 
 namespace BomgadoPrice.Web;
 
@@ -266,5 +269,37 @@ namespace BomgadoPrice.Web;
             endpoints.MapAbpSilkierQuartz();
         });
 
+        var schedulerFactory = context.ServiceProvider.GetRequiredService<ISchedulerFactory>();
+        var scheduler = await schedulerFactory.GetScheduler();
+        // O ABP.IO já configura o JobFactory para você, então não precisa fazer isso manualmente.
+        // scheduler.JobFactory = context.ServiceProvider.GetRequiredService<IJobFactory>(); // Não é necessário com AbpBackgroundJobsQuartzModule
+
+        // Definir o Job
+        IJobDetail job = JobBuilder.Create<ImigrantesBebidasProductScrapingJob>()
+            .WithIdentity("ImigrantesBebidasScrapingJob", "ScrapingGroup")
+            .Build();
+
+        // Definir o Trigger (exemplo: a cada 5 minutos)
+        ITrigger trigger = TriggerBuilder.Create()
+            .WithIdentity("ImigrantesBebidasScrapingTrigger", "ScrapingGroup")
+            .StartNow() // Inicia imediatamente
+            .WithSimpleSchedule(x => x
+                .WithIntervalInMinutes(5) // Executa a cada 5 minutos
+                .RepeatForever()) // Repete indefinidamente
+            .ForJob(job)
+            .Build();
+
+        // Adicionar argumentos ao JobDataMap
+        job.JobDataMap["Args"] = new ImigrantesBebidasProductScrapingJobArgs
+        {
+            ProductUrl = "https://www.imigrantesbebidas.com.br/vinho-tinto-casillero-del-diablo-cabernet-sauvignon-750ml-p10915",
+            SaveImagePath = Path.Combine(env.ContentRootPath, "ScrapedImages") // Salva em uma pasta "ScrapedImages" na raiz do projeto
+        };
+
+        await scheduler.ScheduleJob(job, trigger);
+        await scheduler.Start(); // Inicia o scheduler
+
+        _logger.LogInformation("Job de scraping da Imigrantes Bebidas agendado e iniciado.");
     }
+}
 }
