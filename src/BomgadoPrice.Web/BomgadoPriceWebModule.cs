@@ -2,6 +2,7 @@ using BomgadoPrice.EntityFrameworkCore;
 using BomgadoPrice.Localization;
 using BomgadoPrice.MultiTenancy;
 using BomgadoPrice.Scraper.ImigrantesBebidas.Application;
+using BomgadoPrice.Scraper.ImigrantesBebidas.Application.Contracts.DTOs;
 using BomgadoPrice.Web.Extensions;
 using BomgadoPrice.Web.Menus;
 using Microsoft.AspNetCore.Builder;
@@ -10,7 +11,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
 using Quartz.Spi;
@@ -48,7 +51,7 @@ using Volo.Abp.UI;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
-using Microsoft.Extensions.Logging;
+
 
 namespace BomgadoPrice.Web;
 
@@ -65,8 +68,10 @@ namespace BomgadoPrice.Web;
     typeof(AbpAspNetCoreSerilogModule),
     typeof(AbpSwashbuckleModule)
     )]
-[DependsOn(typeof(AbpBackgroundWorkersQuartzModule))]
-    [DependsOn(typeof(AbpBackgroundJobsQuartzModule))]
+[DependsOn(
+    typeof(AbpBackgroundWorkersQuartzModule),
+    typeof(AbpBackgroundJobsQuartzModule),
+    typeof(BomgadoPriceScraperImigrantesBebidasApplicationModule))]
     public class BomgadoPriceWebModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)
@@ -223,10 +228,11 @@ namespace BomgadoPrice.Web;
         );
     }
 
-    public override void OnApplicationInitialization(ApplicationInitializationContext context)
+    public override async void OnApplicationInitialization(ApplicationInitializationContext context)
     {
         var app = context.GetApplicationBuilder();
         var env = context.GetEnvironment();
+        var logger = context.ServiceProvider.GetRequiredService<ILogger<BomgadoPriceWebModule>>();
 
         if (env.IsDevelopment())
         {
@@ -235,7 +241,7 @@ namespace BomgadoPrice.Web;
 
         app.UseAbpRequestLocalization();
 
-        if (!env.IsDevelopment())
+        if (!env.IsDevelopment())   
         {
             app.UseErrorPage();
         }
@@ -290,16 +296,17 @@ namespace BomgadoPrice.Web;
             .Build();
 
         // Adicionar argumentos ao JobDataMap
-        job.JobDataMap["Args"] = new ImigrantesBebidasProductScrapingJobArgs
+        var jobArgs = new ImigrantesBebidasProductScrapingJobArgsDto
         {
             ProductUrl = "https://www.imigrantesbebidas.com.br/vinho-tinto-casillero-del-diablo-cabernet-sauvignon-750ml-p10915",
-            SaveImagePath = Path.Combine(env.ContentRootPath, "ScrapedImages") // Salva em uma pasta "ScrapedImages" na raiz do projeto
+            SaveImagePath = Path.Combine(env.ContentRootPath, "ScrapedImages")
         };
-
+        job.JobDataMap["Args"] = JsonConvert.SerializeObject(jobArgs);
+        
         await scheduler.ScheduleJob(job, trigger);
         await scheduler.Start(); // Inicia o scheduler
 
-        _logger.LogInformation("Job de scraping da Imigrantes Bebidas agendado e iniciado.");
+        logger.LogInformation("Job de scraping da Imigrantes Bebidas agendado e iniciado.");
     }
 }
-}
+

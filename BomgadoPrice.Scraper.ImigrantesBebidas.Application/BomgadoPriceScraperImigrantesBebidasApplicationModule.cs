@@ -1,6 +1,9 @@
 ﻿using Volo.Abp.Application;
 using Volo.Abp.Modularity;
 using Volo.Abp.BackgroundJobs.Quartz; // Necessário para o Job do Quartz
+// Adicione estas duas linhas:
+using BomgadoPrice.Scraper.ImigrantesBebidas.Domain;
+using BomgadoPrice.Scraper.ImigrantesBebidas.Application.Contracts;
 
 namespace BomgadoPrice.Scraper.ImigrantesBebidas.Application
 {

@@ -1,20 +1,13 @@
-﻿using System.Threading.Tasks;
-using Quartz;
-using Volo.Abp.DependencyInjection;
-using Microsoft.Extensions.Logging;
+﻿using BomgadoPrice.Scraper.ImigrantesBebidas.Application.Contracts.DTOs;
 using BomgadoPrice.Scraper.ImigrantesBebidas.Domain; // Para o ScrapedProductData
-using System.IO; // Para salvar imagens
-using System.Net.Http; // Para baixar imagens
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using Quartz;
+using System.Threading.Tasks;
+using Volo.Abp.DependencyInjection;
 
 namespace BomgadoPrice.Scraper.ImigrantesBebidas.Application
 {
-    // Argumentos que serão passados para o Job
-    public class ImigrantesBebidasProductScrapingJobArgs
-    {
-        public string ProductUrl { get; set; }
-        public string SaveImagePath { get; set; } // Caminho base para salvar as imagens
-    }
-
     // O Job do Quartz
     public class ImigrantesBebidasProductScrapingJob : IJob, ITransientDependency // ITransientDependency para injeção de dependência do ABP
     {
@@ -36,7 +29,8 @@ namespace BomgadoPrice.Scraper.ImigrantesBebidas.Application
         public async Task Execute(IJobExecutionContext context)
         {
             // Obter os argumentos passados para o Job
-            var args = context.JobDetail.JobDataMap.Get("Args") as ImigrantesBebidasProductScrapingJobArgs;
+            var jobArgsJson = context.JobDetail.JobDataMap.GetString("Args");
+            var args = JsonConvert.DeserializeObject<ImigrantesBebidasProductScrapingJobArgsDto>(jobArgsJson); ;
 
             if (args == null || string.IsNullOrEmpty(args.ProductUrl))
             {

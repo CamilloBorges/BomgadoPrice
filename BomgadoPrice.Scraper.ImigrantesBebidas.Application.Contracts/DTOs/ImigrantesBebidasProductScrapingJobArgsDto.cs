@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BomgadoPrice.Scraper.ImigrantesBebidas.Application.Contracts
+namespace BomgadoPrice.Scraper.ImigrantesBebidas.Application.Contracts.DTOs
 {
     public class ImigrantesBebidasProductScrapingJobArgsDto
     {
